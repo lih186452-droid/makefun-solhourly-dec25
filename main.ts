@@ -49,7 +49,10 @@ await runBars({
       const before = prev?.get(x);
       return before ? [Number(p * 10000n / before) - 10000] : [];
     }).sort((a,b) => a - b);
-    const stable = moves.length >= 4 && moves[Math.floor(moves.length / 2)] > -100;
+    // Confirm recovery only when every market has two consecutive closes.
+    const complete = s.hello.symbols.every(({symbol}) =>
+      prices.has(symbol) && prev?.has(symbol));
+    const stable = complete && moves[Math.floor(moves.length / 2)] > -100;
     if (!(signal && stable) && age !== 0) return [];
 
     // A small opening basket also trades in quiet markets.
